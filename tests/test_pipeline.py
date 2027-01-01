@@ -46,7 +46,7 @@ def test_build_models_returns_three():
 def test_evaluate_model_returns_expected_keys(sample_df):
     X, y = preprocess(sample_df)
     model = LogisticRegression(max_iter=1000, random_state=42)
-    metrics = evaluate_model("LR", model, X, y, X, y)
+    metrics = evaluate_model("LR", model, X, X, y, y)
     assert "Precision (Fraud)" in metrics
     assert "Recall (Fraud)" in metrics
     assert "F1 (Fraud)" in metrics
@@ -57,7 +57,7 @@ def test_evaluate_model_returns_expected_keys(sample_df):
 def test_metrics_in_valid_range(sample_df):
     X, y = preprocess(sample_df)
     model = LogisticRegression(max_iter=1000, random_state=42)
-    metrics = evaluate_model("LR", model, X, y, X, y)
+    metrics = evaluate_model("LR", model, X, X, y, y)
     assert 0.0 <= metrics["Precision (Fraud)"] <= 1.0
     assert 0.0 <= metrics["Recall (Fraud)"] <= 1.0
     assert 0.0 <= metrics["F1 (Fraud)"] <= 1.0
