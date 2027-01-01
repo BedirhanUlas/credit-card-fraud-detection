@@ -18,13 +18,19 @@ Credit card fraud costs the global financial industry over $30 billion annually.
 
 ## Results
 
-| Model | Accuracy | Precision (Fraud) | Recall (Fraud) | F1 (Fraud) | ROC-AUC |
-|---|---|---|---|---|---|
-| Logistic Regression | 97.4% | 0.06 | 0.92 | 0.11 | 0.97 |
-| Random Forest | **100%** | **1.00** | **1.00** | **1.00** | **1.00** |
-| XGBoost | **100%** | **1.00** | **1.00** | **1.00** | **1.00** |
+Measured on a stratified 30% held-out test set (85,443 transactions, 148 of them fraud) with the real class ratio. SMOTE is applied to the training split only.
 
-Random Forest and XGBoost achieved perfect classification after SMOTE balancing, demonstrating the power of ensemble methods on this problem.
+| Model | Precision (Fraud) | Recall (Fraud) | F1 (Fraud) | ROC-AUC |
+|---|---|---|---|---|
+| Logistic Regression | 0.06 | **0.88** | 0.12 | 0.97 |
+| Random Forest | **0.87** | 0.79 | **0.83** | 0.95 |
+| XGBoost | 0.77 | 0.79 | 0.78 | **0.97** |
+
+Random Forest has the best balance: it catches 79% of the frauds, and 87% of the transactions it flags are really fraud.
+
+### Correction
+
+The notebook and the capstone report show near-perfect scores (1.00 for Random Forest and XGBoost). Those numbers are too optimistic: SMOTE ran on the full dataset before the train/test split, so synthetic copies of the same frauds ended up in both sets and the test set was 50% fraud. `src/train.py` fixes this, and the table above comes from it.
 
 ## Methodology
 
@@ -44,17 +50,18 @@ Raw Data → EDA → StandardScaler → Train/Test Split
 
 ## Key Findings
 
-1. **Logistic Regression** provides a strong baseline (92% fraud recall) and is interpretable
-2. **Random Forest & XGBoost** both achieve perfect scores — the PCA features provide clean separability after SMOTE balancing
-3. **SMOTE is critical** — without it, models achieve 99.8% accuracy by predicting everything as legitimate
-4. Feature importance analysis (Random Forest): V17, V14, V12, V10 are the top fraud predictors
+1. **Random Forest** gives the best trade-off on this data (F1 0.83).
+2. **Logistic Regression** finds the most fraud (88%) but raises about 15 false alarms per real fraud, so it is not usable at the default threshold.
+3. **Where SMOTE is applied matters.** Moving it after the split changed Random Forest from 1.00 to 0.83 F1.
 
 ## Project Structure
 
 ```
 credit-card-fraud-detection/
-├── Credit Card Fraud Detection.ipynb   # Full modeling notebook
-└── Capstone Project_Final Report.pdf   # Detailed technical report
+├── Credit Card Fraud Detection.ipynb   # Original capstone notebook (see Correction)
+├── Capstone Project_Final Report.pdf   # Original capstone report (see Correction)
+├── src/train.py                        # Corrected pipeline, source of the results above
+└── tests/test_pipeline.py
 ```
 
 ## Quick Start
@@ -66,8 +73,10 @@ cd credit-card-fraud-detection
 # Download dataset from Kaggle
 # kaggle datasets download -d mlg-ulb/creditcardfraud
 
-pip install pandas numpy scikit-learn imbalanced-learn xgboost matplotlib seaborn jupyter
-jupyter notebook "Credit Card Fraud Detection.ipynb"
+# put creditcard.csv in dataset/
+pip install -r requirements.txt
+python -m src.train
+pytest
 ```
 
 ## Tech Stack
